@@ -71,7 +71,7 @@ export const generateEdTechReport = async (request: AnalysisRequest): Promise<An
 
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-3-pro-preview', // Using Pro for complex reasoning and academic tone
+      model: 'gemini-2.5-pro', // Using stable Pro for complex reasoning and academic tone
       contents: userPrompt,
       config: {
         systemInstruction: SYSTEM_INSTRUCTION,
@@ -82,10 +82,18 @@ export const generateEdTechReport = async (request: AnalysisRequest): Promise<An
     });
 
     const text = response.text;
-    const groundingMetadata = response.candidates?.[0]?.groundingMetadata;
+    const candidate = response.candidates?.[0];
+    const groundingMetadata = candidate?.groundingMetadata;
 
     if (!text) {
-      throw new Error("No text generated");
+      let errorMessage = "El modelo no generó texto.";
+      if (candidate?.finishReason) {
+        errorMessage += ` Razón: ${candidate.finishReason}.`;
+      }
+      if (candidate?.safetyRatings) {
+         console.warn("Safety Ratings that might have caused the stop:", candidate.safetyRatings);
+      }
+      throw new Error(errorMessage);
     }
 
     return {

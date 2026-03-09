@@ -28,7 +28,10 @@ const App: React.FC = () => {
 
     } catch (err: any) {
       console.error(err);
-      setError("Error al conectar con el motor de inteligencia. Verifique su API Key o intente nuevamente.");
+      const errorMessage = err?.message && err.message !== "API Key is missing" && err.message !== "Failed to fetch" 
+        ? err.message 
+        : "Error al conectar con el motor de inteligencia. Verifique su API Key o intente nuevamente.";
+      setError(errorMessage);
       setStatus(AnalysisStatus.ERROR);
     }
   };
