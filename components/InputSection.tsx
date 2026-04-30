@@ -8,8 +8,15 @@ interface InputSectionProps {
 }
 
 export const InputSection: React.FC<InputSectionProps> = ({ onSubmit, isAnalyzing }) => {
+  // Rango de fechas - Mutable
+  const [startDate, setStartDate] = useState(() => {
+    const d = new Date();
+    d.setDate(d.getDate() - 7);
+    return d.toISOString().split('T')[0];
+  });
+  const [endDate, setEndDate] = useState(() => new Date().toISOString().split('T')[0]);
+
   // Fixed values
-  const [dateRange] = useState('Última semana');
   const [topic] = useState('EdTech e IA en Educación Superior');
   const [focusArea] = useState('Impacto en LATAM');
   
@@ -18,13 +25,15 @@ export const InputSection: React.FC<InputSectionProps> = ({ onSubmit, isAnalyzin
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit({ dateRange, topic, focusArea, reportDepth });
+    onSubmit({ startDate, endDate, topic, focusArea, reportDepth });
   };
 
   // Styles
   const fixedInputClasses = "w-full px-6 py-5 bg-slate-50 border-2 border-slate-200 rounded-2xl outline-none transition-all duration-300 font-bold text-xl text-slate-500 placeholder-slate-400 cursor-default select-none";
   
-  const activeSelectClasses = "w-full px-6 py-5 bg-white border-2 border-brand-blue/30 rounded-2xl outline-none transition-all duration-300 font-bold text-xl text-brand-dark focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10 cursor-pointer appearance-none hover:border-brand-blue/60";
+  const activeSelectClasses = "w-full px-6 py-5 bg-white border-2 border-rev-green/30 rounded-2xl outline-none transition-all duration-300 font-bold text-xl text-rev-navy focus:border-rev-green focus:ring-4 focus:ring-rev-green/10 cursor-pointer appearance-none hover:border-rev-green/60";
+
+  const activeDateClasses = "w-full px-4 py-5 bg-white border-2 border-rev-green/30 rounded-2xl outline-none transition-all duration-300 font-bold text-lg text-rev-navy focus:border-rev-green focus:ring-4 focus:ring-rev-green/10 cursor-text hover:border-rev-green/60";
 
   const labelClasses = "block text-base font-extrabold text-slate-800 mb-3 ml-1 tracking-wide uppercase flex items-center gap-2";
   
@@ -35,7 +44,7 @@ export const InputSection: React.FC<InputSectionProps> = ({ onSubmit, isAnalyzin
   );
 
   const ChevronDownIcon = () => (
-    <svg className="w-6 h-6 text-brand-blue absolute right-6 top-1/2 transform -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg className="w-6 h-6 text-rev-green absolute right-6 top-1/2 transform -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
     </svg>
   );
@@ -43,7 +52,7 @@ export const InputSection: React.FC<InputSectionProps> = ({ onSubmit, isAnalyzin
   return (
     <div className="relative w-full max-w-6xl mx-auto animate-fade-in-up animation-delay-300 group mt-8">
        {/* Decorative gradient blur */}
-      <div className="absolute -inset-[5px] bg-gradient-to-r from-cyan-500 via-violet-600 to-fuchsia-600 rounded-[2.5rem] blur-xl opacity-60 group-hover:opacity-90 transition-all duration-500 group-hover:blur-2xl group-hover:duration-200 animate-pulse"></div>
+      <div className="absolute -inset-[5px] bg-gradient-to-r from-rev-green-light via-rev-navy-lighter to-rev-green rounded-[2.5rem] blur-xl opacity-30 group-hover:opacity-50 transition-all duration-500 group-hover:blur-2xl group-hover:duration-200"></div>
       
       <div className="relative bg-white/95 backdrop-blur-2xl rounded-[2rem] shadow-2xl border border-white/80 overflow-hidden">
         {/* Card Header */}
@@ -54,7 +63,7 @@ export const InputSection: React.FC<InputSectionProps> = ({ onSubmit, isAnalyzin
             <div className="w-4 h-4 rounded-full bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.6)] ring-1 ring-emerald-300"></div>
           </div>
           <div className="text-sm font-black font-mono text-slate-400 uppercase tracking-widest flex items-center gap-3">
-             <span className="w-3 h-3 rounded-full bg-brand-blue animate-pulse shadow-[0_0_10px_rgba(37,99,235,0.8)]"></span>
+             <span className="w-3 h-3 rounded-full bg-rev-green animate-pulse shadow-[0_0_10px_rgba(48,157,89,0.8)]"></span>
              MOTOR DE INTELIGENCIA ACTIVO
           </div>
         </div>
@@ -63,17 +72,30 @@ export const InputSection: React.FC<InputSectionProps> = ({ onSubmit, isAnalyzin
           <form onSubmit={handleSubmit} className="space-y-10">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
               
-              {/* Date Range - Fixed */}
+              {/* Date Range - Selectable */}
               <div className="space-y-1">
                 <label className={labelClasses}>
-                  Período de Análisis <LockIcon />
+                  <span className="text-rev-green">Período de Análisis</span>
                 </label>
-                <input
-                  type="text"
-                  value={dateRange}
-                  readOnly
-                  className={fixedInputClasses}
-                />
+                <div className="flex items-center gap-3">
+                  <div className="relative flex-1">
+                    <input
+                      type="date"
+                      value={startDate}
+                      onChange={(e) => setStartDate(e.target.value)}
+                      className={activeDateClasses}
+                    />
+                  </div>
+                  <span className="text-slate-400 font-bold uppercase text-sm">Al</span>
+                  <div className="relative flex-1">
+                    <input
+                      type="date"
+                      value={endDate}
+                      onChange={(e) => setEndDate(e.target.value)}
+                      className={activeDateClasses}
+                    />
+                  </div>
+                </div>
               </div>
 
               {/* Topic Input - Fixed */}
@@ -105,7 +127,7 @@ export const InputSection: React.FC<InputSectionProps> = ({ onSubmit, isAnalyzin
               {/* Report Depth - SELECTABLE */}
               <div className="space-y-1 relative">
                 <label className={labelClasses}>
-                  <span className="text-brand-blue">Profundidad del Reporte</span>
+                  <span className="text-rev-green">Profundidad del Reporte</span>
                 </label>
                 <div className="relative">
                   <select
@@ -125,13 +147,13 @@ export const InputSection: React.FC<InputSectionProps> = ({ onSubmit, isAnalyzin
 
             <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-8 border-t border-slate-100 mt-8">
               <p className="text-base text-slate-500 hidden md:flex items-center gap-2 font-semibold">
-                <span className="text-brand-blue animate-pulse text-2xl">●</span> 
-                <span>Impulsado por <span className="text-brand-dark font-bold">Gemini 3 Pro</span></span>
+                <span className="text-rev-green animate-pulse text-2xl">●</span> 
+                <span>Impulsado por <span className="text-rev-navy font-bold">Gemini 3 Pro</span></span>
               </p>
               <Button 
                 type="submit" 
                 isLoading={isAnalyzing} 
-                className="w-full md:w-auto bg-gradient-to-r from-brand-blue to-brand-rose bg-[length:200%_auto] hover:bg-right hover:scale-105 hover:shadow-[0_0_40px_rgba(225,29,72,0.4)] transition-all duration-300 !px-12 !py-5 !text-lg !font-bold !rounded-2xl !border-0 shadow-[0_0_20px_rgba(37,99,235,0.3)] tracking-wide"
+                className="w-full md:w-auto bg-rev-green hover:bg-rev-green-light hover:scale-105 hover:shadow-[0_0_30px_rgba(48,157,89,0.4)] transition-all duration-300 !px-12 !py-5 !text-lg !font-bold !rounded-2xl !border-0 shadow-[0_0_20px_rgba(48,157,89,0.2)] tracking-wide text-white"
               >
                 {isAnalyzing ? 'PROCESANDO DATOS...' : 'GENERAR INFORME AHORA'}
               </Button>

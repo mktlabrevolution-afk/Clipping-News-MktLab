@@ -37,7 +37,7 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col font-sans text-brand-dark">
+    <div className="min-h-screen flex flex-col font-sans text-rev-navy">
       {/* Header removed as requested */}
 
       <main className="flex-grow pt-20 pb-24 relative overflow-hidden">
@@ -48,9 +48,9 @@ const App: React.FC = () => {
             
             {/* Logo removed as requested */}
 
-            <h2 className="text-5xl md:text-7xl font-black tracking-tight text-slate-700 mb-8 leading-[1.1] drop-shadow-sm">
+            <h2 className="text-5xl md:text-7xl font-black tracking-tight text-rev-navy mb-8 leading-[1.1] drop-shadow-sm">
               Herramienta de análisis de noticias y novedades de 
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-blue to-brand-rose ml-3 md:ml-4 block md:inline">
+              <span className="text-rev-green ml-3 md:ml-4 block md:inline">
                  Educación
               </span>
             </h2>
@@ -91,7 +91,7 @@ const App: React.FC = () => {
 
       <footer className="border-t border-slate-100 bg-white py-12">
         <div className="max-w-7xl mx-auto px-4 flex justify-center items-center">
-          <p className="text-slate-500 text-sm">© 2026 MktLab R'Evolutiuon.</p>
+          <p className="text-rev-navy-light text-sm">© 2026 R'Evolution Education Group.</p>
         </div>
       </footer>
     </div>

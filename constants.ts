@@ -47,8 +47,9 @@ Crear una **sección diaria/semanal de noticias estratégicas** que mantenga inf
 - Si no puedes verificar una información, indícalo explícitamente
 
 **FORMATO DE CITACIÓN OBLIGATORIO:**
-Cada afirmación fáctica debe seguir este formato:
-"[Información presentada] (Fuente: [Nombre de la publicación/organización], [Fecha], [URL si está disponible])"
+Cada afirmación fáctica debe estar respaldada.
+- Utiliza hipervínculos Markdown para enlazar a las fuentes originales directamente en el texto.
+- En la sección de Bibliografía, DEBES incluir la lista completa de todas las referencias mostrando su URL explícita (ej: [Nombre] - https://...). No omitas ninguna fuente extraída de la web.
 
 ## PROTOCOLO DE VERIFICACIÓN
 1. Identifica la fuente primaria

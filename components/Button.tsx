@@ -16,9 +16,9 @@ export const Button: React.FC<ButtonProps> = ({
   const baseStyles = "px-8 py-3.5 rounded-xl font-semibold text-sm transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed transform hover:-translate-y-0.5 active:translate-y-0";
   
   const variants = {
-    primary: "bg-brand-blue text-white hover:bg-blue-600 shadow-lg shadow-blue-500/30 border border-transparent",
-    secondary: "bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 shadow-sm",
-    outline: "bg-transparent border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-brand-blue hover:border-brand-blue/30"
+    primary: "bg-rev-green text-white hover:bg-rev-green-light shadow-lg shadow-rev-green/30 border border-transparent",
+    secondary: "bg-white text-rev-navy hover:bg-rev-gray-light border border-slate-200 shadow-sm",
+    outline: "bg-transparent border border-slate-200 text-rev-navy-light hover:bg-rev-gray-light hover:text-rev-green hover:border-rev-green/30"
   };
 
   return (

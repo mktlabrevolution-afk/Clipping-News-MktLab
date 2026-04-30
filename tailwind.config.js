@@ -9,13 +9,24 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
+        sans: ['Manrope', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
       },
       colors: {
-        'brand-blue': '#2563EB',
-        'brand-dark': '#0F172A',
-        'brand-rose': '#E11D48',
+        'rev-green': {
+          DEFAULT: '#309D59',
+          light: '#6FC28E',
+          lighter: '#A4D9B6',
+        },
+        'rev-navy': {
+          DEFAULT: '#0E163B',
+          light: '#565B73',
+          lighter: '#898E9D',
+        },
+        'rev-gray': {
+          light: '#F4F5F7',
+          DEFAULT: '#FFFFFF',
+        }
       },
       boxShadow: {
         'glow': '0 0 40px -10px rgba(37, 99, 235, 0.2)',

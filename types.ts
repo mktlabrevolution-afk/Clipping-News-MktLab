@@ -9,7 +9,8 @@ export type ReportDepth = 'Versión Ejecutiva' | 'Versión Extendida' | 'Versió
 
 export interface AnalysisRequest {
   topic: string;
-  dateRange: string;
+  startDate: string;
+  endDate: string;
   focusArea: string;
   reportDepth: ReportDepth;
 }

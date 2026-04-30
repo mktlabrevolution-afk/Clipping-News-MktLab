@@ -3,14 +3,18 @@
 @tailwind utilities;
 
 body {
-  background-color: #F8FAFC; /* Slate 50 */
-  color: #0F172A;
+  background-color: #F4F5F7; /* rev-gray-light */
+  color: #0E163B; /* rev-navy */
 }
 
-/* Subtle gradient mesh for background */
+/* Premium vibrant background with modern glassmorphism aesthetic */
 .bg-gradient-mesh {
-  background: radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.05) 0px, transparent 50%),
-              radial-gradient(at 100% 0%, rgba(225, 29, 72, 0.05) 0px, transparent 50%);
+  background: 
+    radial-gradient(circle at 15% 50%, rgba(48, 157, 89, 0.08) 0%, transparent 50%), /* rev-green */
+    radial-gradient(circle at 85% 30%, rgba(14, 22, 59, 0.08) 0%, transparent 50%), /* rev-navy */
+    radial-gradient(circle at 50% 80%, rgba(111, 194, 142, 0.06) 0%, transparent 50%), /* rev-green-light */
+    #F4F5F7;
+  background-attachment: fixed;
 }
 
 /* Custom scrollbar */

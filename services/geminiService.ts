@@ -3,9 +3,9 @@ import { SYSTEM_INSTRUCTION } from '../constants';
 import { AnalysisRequest, AnalysisResult } from '../types';
 
 export const generateEdTechReport = async (request: AnalysisRequest): Promise<AnalysisResult> => {
-  const apiKey = process.env.API_KEY;
+  const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
   if (!apiKey) {
-    throw new Error("API Key is missing");
+    throw new Error("API Key is missing. Ensure VITE_GEMINI_API_KEY is set in your .env or Vercel environment variables.");
   }
 
   const ai = new GoogleGenAI({ apiKey });
@@ -49,20 +49,18 @@ export const generateEdTechReport = async (request: AnalysisRequest): Promise<An
   // Prompt construction based on user input
   const userPrompt = `
     INSTRUCCIONES DE ACTIVACIÓN:
-    1. Periodo de análisis: ${request.dateRange}
+    1. Período de análisis estricto: Desde ${request.startDate} hasta ${request.endDate}. 
+       *INSTRUCCIÓN CRÍTICA:* DEBES rechazar y excluir CUALQUIER noticia o fuente cuya fecha de publicación sea anterior a ${request.startDate} o posterior a ${request.endDate}. La precisión temporal es prioritaria.
     2. Prioridades temáticas: ${request.topic}
     3. Enfoque: ${request.focusArea}
     4. Audiencia primaria: ${request.reportDepth}
     
     ${depthInstruction}
 
-    INSTRUCCIÓN DE FORMATO CRÍTICA (CITAS Y ENLACES):
-    Al redactar el informe, es IMPRESCINDIBLE que integres los enlaces a las fuentes originales DIRECTAMENTE en el texto utilizando formato Markdown.
-    
-    CORRECTO: "Según el reporte de [HolonIQ](https://www.holoniq.com/example), la inversión creció..."
-    INCORRECTO: "Según el reporte de HolonIQ, la inversión creció... (Fuente: HolonIQ)"
-    
-    Por favor, busca en la web utilizando Google Search las noticias más recientes y relevantes. Usa las URLs que encuentres en el proceso de "grounding" para crear estos hipervínculos en el texto final.
+    INSTRUCCIÓN DE FORMATO CRÍTICA (CITAS Y ENLACES - PRIORIDAD MÁXIMA):
+    - EXCLUYE CUALQUIER DATO NO VERIFICABLE: Usa siempre la herramienta de búsqueda de Google.
+    - INCLUYE HIPERVÍNCULOS EN EL TEXTO: Es IMPRESCINDIBLE que integres enlaces Markdown en el texto. Ej: "[HolonIQ](https://www.holoniq.com)".
+    - BIBLIOGRAFÍA EXHAUSTIVA Y VISIBLE: En la sección "VII. BIBLIOGRAFÍA RECOMENDADA", es ESTRICTAMENTE OBLIGATORIO que listes TODAS las referencias que utilizaste, mostrando la URL COMPLETA de cada una. No omitas ninguna fuente de donde tomaste datos.
 
     Genera el INFORME EJECUTIVO siguiendo estrictamente la estructura y el tono académico definidos en tus instrucciones del sistema.
     Asegúrate de verificar fechas.
@@ -70,16 +68,36 @@ export const generateEdTechReport = async (request: AnalysisRequest): Promise<An
   `;
 
   try {
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-pro', // Using stable Pro for complex reasoning and academic tone
-      contents: userPrompt,
-      config: {
-        systemInstruction: SYSTEM_INSTRUCTION,
-        temperature: 0.3, // Strict adherence to instructions
-        topP: 0.85,
-        tools: [{ googleSearch: {} }], // Enable grounding
-      },
-    });
+    let response;
+    try {
+      response = await ai.models.generateContent({
+        model: 'gemini-2.5-pro', // Using stable Pro for complex reasoning and academic tone
+        contents: userPrompt,
+        config: {
+          systemInstruction: SYSTEM_INSTRUCTION,
+          temperature: 0.3, // Strict adherence to instructions
+          topP: 0.85,
+          tools: [{ googleSearch: {} }], // Enable grounding
+        },
+      });
+    } catch (primaryError: any) {
+      const errorMsg = primaryError?.message || JSON.stringify(primaryError);
+      if (errorMsg.includes("503") || errorMsg.includes("UNAVAILABLE") || errorMsg.includes("high demand")) {
+        console.warn("Gemini 2.5 Pro (503 UNAVAILABLE). Fallback automático a Gemini 2.5 Flash...");
+        response = await ai.models.generateContent({
+          model: 'gemini-2.5-flash', // Fallback to Flash
+          contents: userPrompt,
+          config: {
+            systemInstruction: SYSTEM_INSTRUCTION,
+            temperature: 0.3,
+            topP: 0.85,
+            tools: [{ googleSearch: {} }], // Enable grounding
+          },
+        });
+      } else {
+        throw primaryError;
+      }
+    }
 
     const text = response.text;
     const candidate = response.candidates?.[0];

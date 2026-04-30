@@ -41,9 +41,8 @@ export const ReportDisplay: React.FC<ReportDisplayProps> = ({ result }) => {
 
   // Helper to render formatted text: Bolds and Links
   const renderFormattedText = (text: string) => {
-    // Regex matches [Link Text](URL) OR **Bold Text**
-    // We split the string by both patterns to process them sequentially
-    const parts = text.split(/(\[.*?\]\(.*?\))|(\*\*.*?\*\*)/g).filter(part => part !== undefined && part !== "");
+    // Regex matches [Link Text](URL) OR **Bold Text** OR *Bold Text*
+    const parts = text.split(/(\[.*?\]\(.*?\))|(\*\*.*?\*\*)|(\*.*?\*)/g).filter(part => part !== undefined && part !== "");
 
     return parts.map((part, i) => {
       // Handle Markdown Links: [Title](URL)
@@ -57,7 +56,7 @@ export const ReportDisplay: React.FC<ReportDisplayProps> = ({ result }) => {
               href={linkUrl} 
               target="_blank" 
               rel="noopener noreferrer" 
-              className="text-brand-blue font-medium underline decoration-brand-blue/30 hover:decoration-brand-blue hover:text-blue-700 transition-colors"
+              className="text-rev-green font-medium underline decoration-rev-green/30 hover:decoration-rev-green hover:text-rev-green-light transition-colors"
             >
               {linkText}
             </a>
@@ -69,6 +68,11 @@ export const ReportDisplay: React.FC<ReportDisplayProps> = ({ result }) => {
       if (part.startsWith('**') && part.endsWith('**')) {
         return <strong key={i} className="font-bold text-slate-900">{part.slice(2, -2)}</strong>;
       }
+      
+      // Handle Bold/Italic: *Text*
+      if (part.startsWith('*') && part.endsWith('*')) {
+        return <strong key={i} className="font-bold text-slate-900">{part.slice(1, -1)}</strong>;
+      }
 
       // Plain Text
       return part;
@@ -77,50 +81,57 @@ export const ReportDisplay: React.FC<ReportDisplayProps> = ({ result }) => {
 
   const processText = (text: string) => {
     return text.split('\n').map((line, index) => {
-      // Main Headers (###)
-      if (line.trim().startsWith('###')) {
-        return (
-          <h3 key={index} className="text-2xl font-bold text-brand-dark mt-12 mb-6 tracking-tight flex items-center gap-3">
-            <span className="w-2 h-8 bg-gradient-to-b from-brand-blue to-brand-rose rounded-full"></span>
-            {line.replace(/###/g, '').trim()}
-          </h3>
-        );
+      const trimmedLine = line.trim();
+      
+      // Main Headers (#, ##, ###)
+      const headerMatch = trimmedLine.match(/^(#{1,6})\s+(.*)/);
+      if (headerMatch) {
+        const level = headerMatch[1].length;
+        const content = headerMatch[2];
+        if (level <= 2) {
+          return (
+            <h3 key={index} className="text-2xl font-bold text-rev-navy mt-12 mb-6 tracking-tight flex items-center gap-3">
+              <span className="w-2 h-8 bg-rev-green rounded-full"></span>
+              {renderFormattedText(content)}
+            </h3>
+          );
+        } else {
+          return (
+            <h4 key={index} className="text-xl font-semibold text-slate-800 mt-8 mb-4">
+              {renderFormattedText(content)}
+            </h4>
+          );
+        }
       }
-      // Sub Headers (## or **) that act as titles
-      if (line.trim().startsWith('##')) {
-        return (
-          <h4 key={index} className="text-xl font-semibold text-slate-800 mt-8 mb-4">
-            {line.replace(/##/g, '').trim()}
-          </h4>
-        );
-      }
+      
       // Bold items which are often category labels - Standalone
-      if (line.trim().startsWith('**') && line.trim().endsWith('**')) {
+      if (trimmedLine.startsWith('**') && trimmedLine.endsWith('**')) {
         return (
-          <p key={index} className="font-semibold text-brand-blue mt-6 mb-2 text-lg">
-             {renderFormattedText(line)}
+          <p key={index} className="font-semibold text-rev-green mt-6 mb-2 text-lg">
+             {renderFormattedText(trimmedLine)}
           </p>
         );
       }
       
-      // List items
-      if (line.trim().startsWith('- ')) {
+      // List items (- or *)
+      const listMatch = trimmedLine.match(/^[-*]\s+(.*)/);
+      if (listMatch) {
         return (
-          <li key={index} className="ml-5 mb-3 text-slate-600 leading-relaxed pl-2 list-none relative before:content-[''] before:absolute before:left-[-1.25rem] before:top-2.5 before:w-1.5 before:h-1.5 before:rounded-full before:bg-brand-blue">
-            {renderFormattedText(line.substring(2))}
+          <li key={index} className="ml-5 mb-3 text-slate-600 leading-relaxed pl-2 list-none relative before:content-[''] before:absolute before:left-[-1.25rem] before:top-2.5 before:w-1.5 before:h-1.5 before:rounded-full before:bg-rev-green">
+            {renderFormattedText(listMatch[1])}
           </li>
         );
       }
 
       // Empty lines
-      if (line.trim() === '') {
+      if (trimmedLine === '') {
         return <div key={index} className="h-4"></div>;
       }
 
       // Standard paragraphs
       return (
         <p key={index} className="text-slate-600 leading-8 mb-4 font-normal text-lg">
-          {renderFormattedText(line)}
+          {renderFormattedText(trimmedLine)}
         </p>
       );
     });
@@ -133,7 +144,7 @@ export const ReportDisplay: React.FC<ReportDisplayProps> = ({ result }) => {
         <Button 
           onClick={handleDownloadPDF}
           isLoading={isDownloading}
-          className="bg-gradient-to-r from-slate-800 to-slate-900 hover:from-brand-blue hover:to-blue-600 text-white shadow-lg border border-white/20 !rounded-xl !px-6 !py-3 flex items-center gap-2 transition-all duration-300 hover:shadow-[0_0_20px_rgba(37,99,235,0.4)]"
+          className="bg-rev-navy hover:bg-rev-navy-light text-white shadow-lg border border-white/20 !rounded-xl !px-6 !py-3 flex items-center gap-2 transition-all duration-300 hover:shadow-[0_0_20px_rgba(14,22,59,0.4)]"
         >
           {!isDownloading && (
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -154,7 +165,7 @@ export const ReportDisplay: React.FC<ReportDisplayProps> = ({ result }) => {
           {/* Report Header */}
           <div className="bg-white/50 backdrop-blur-sm px-8 py-8 md:px-12 border-b border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
              <div>
-                 <h2 className="text-3xl font-bold text-brand-dark tracking-tight">Informe Ejecutivo</h2>
+                 <h2 className="text-3xl font-bold text-rev-navy tracking-tight">Informe Ejecutivo</h2>
                  <p className="text-slate-500 mt-1">Generado por Agente EdIntel AI</p>
              </div>
              <div className="flex items-center gap-3 bg-white px-4 py-2 rounded-full border border-slate-200 shadow-sm">
@@ -186,13 +197,13 @@ export const ReportDisplay: React.FC<ReportDisplayProps> = ({ result }) => {
                         href={chunk.web.uri} 
                         target="_blank" 
                         rel="noopener noreferrer"
-                        className="flex items-center p-4 bg-white border border-slate-200 rounded-xl hover:border-brand-blue hover:shadow-lg transition-all duration-300 group text-decoration-none"
+                        className="flex items-center p-4 bg-white border border-slate-200 rounded-xl hover:border-rev-green hover:shadow-lg transition-all duration-300 group text-decoration-none"
                        >
-                         <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center mr-4 text-brand-blue group-hover:bg-brand-blue group-hover:text-white transition-colors">
+                         <div className="w-10 h-10 rounded-lg bg-rev-gray-light flex items-center justify-center mr-4 text-rev-navy group-hover:bg-rev-green group-hover:text-white transition-colors">
                             <span className="font-bold text-sm">{i + 1}</span>
                          </div>
                          <div className="flex-1 min-w-0">
-                           <p className="text-sm font-bold text-slate-900 truncate group-hover:text-brand-blue transition-colors">{chunk.web.title || "Referencia de Fuente"}</p>
+                           <p className="text-sm font-bold text-slate-900 truncate group-hover:text-rev-green transition-colors">{chunk.web.title || "Referencia de Fuente"}</p>
                            <p className="text-xs text-slate-400 truncate mt-0.5">{chunk.web.uri}</p>
                          </div>
                        </a>

@@ -50,7 +50,7 @@ export const TerminalLoader: React.FC = () => {
               <span className="leading-tight drop-shadow-[0_0_2px_rgba(52,211,153,0.3)]">{line}</span>
             </div>
           ))}
-          <div className="animate-pulse text-ed-gold font-bold">_</div>
+          <div className="animate-pulse text-emerald-500 font-bold">_</div>
         </div>
       </div>
     </div>
